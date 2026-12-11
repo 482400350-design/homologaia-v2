@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: homologaia-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: API_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false   # cadena de conexión de Neon
+      - key: PUBLIC_URL
+        sync: false   # https://TU-APP.onrender.com (sin / al final)
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_WHATSAPP_FROM
+        value: "whatsapp:+14155238886"
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: AUTO_REGISTRO
+        value: "true"   # demo: registra a quien escriba; en producción "false"
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false   # token que te da @BotFather en Telegram
+      - key: CHAT_CODIGO
+        sync: false   # opcional: código de acceso para /chat

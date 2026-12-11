@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomologaIA · Chat</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#14202b;--mut:#5b6b79;--line:#e1e6eb;--brand:#0b5fff;--brand-ink:#fff;
+--user:#0b5fff;--bot:#eef2f6;--ok:#157f3d;--okbg:#e3f5ea;--warn:#8a5a00;--warnbg:#fff1d6;--bad:#b3261e;--badbg:#fde7e5;--gray:#546270;--graybg:#eceff2;--info:#1b5cb5;--infobg:#e3eefc}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1418;--card:#171e25;--ink:#e8edf2;--mut:#98a6b3;--line:#27313b;--brand:#4d8dff;--brand-ink:#06121f;
+--user:#2f6fe0;--bot:#222c35;--ok:#6fd69a;--okbg:#14301f;--warn:#f2c46b;--warnbg:#3a2d0f;--bad:#ff9a92;--badbg:#3c1a17;--gray:#a9b6c2;--graybg:#242d36;--info:#8fb8ff;--infobg:#172a46}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:14px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:1180px;margin:0 auto}
+header h1{font-size:20px;margin:0}
+.tag{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--warnbg);color:var(--warn);font-weight:600}
+.sp{flex:1}
+button{font:inherit;cursor:pointer}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);padding:6px 12px;border-radius:8px}
+.ghost:hover{border-color:var(--brand)}
+main{max-width:1180px;margin:0 auto;padding:0 16px 24px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.chat{display:flex;flex-direction:column;height:min(78vh,720px)}
+.top{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut)}
+.top input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 9px;font:inherit}
+#log{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:86%;padding:9px 12px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
+.m.bot{background:var(--bot);border-bottom-left-radius:4px;align-self:flex-start}
+.m.user{background:var(--user);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.m.sys{align-self:center;background:none;color:var(--mut);font-size:13px;padding:0}
+.dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--mut);animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.chips{padding:0 14px 8px;display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 11px;font-size:13px}
+.chip:hover{border-color:var(--brand);color:var(--brand)}
+form{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+form input[type=text]{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit}
+.btn{background:var(--brand);color:var(--brand-ink);border:0;border-radius:10px;padding:10px 16px;font-weight:600}
+.btn:disabled{opacity:.5;cursor:default}
+.side{display:flex;flex-direction:column;gap:16px}
+.pad{padding:14px}
+h2{font-size:15px;margin:0 0 10px;color:var(--mut);font-weight:600;letter-spacing:.02em}
+.nivel{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.nv{font-size:22px;font-weight:700;padding:6px 14px;border-radius:12px}
+.pill{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.ok{background:var(--okbg);color:var(--ok)}.warn{background:var(--warnbg);color:var(--warn)}.bad{background:var(--badbg);color:var(--bad)}.gray{background:var(--graybg);color:var(--gray)}.info{background:var(--infobg);color:var(--info)}
+.doc{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.doc:first-of-type{border-top:0}
+.doc small{display:block;color:var(--mut)}
+ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.empty{color:var(--mut);font-size:14px}
+.ex{display:flex;gap:6px;flex-wrap:wrap}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 24px;color:var(--mut);font-size:13px}
+#codigo{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}
+#codigo .card{padding:20px;max-width:360px;width:100%}
+#codigo input{width:100%;margin:10px 0;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+</style>
+</head>
+<body>
+<header>
+  <h1>HomologaIA</h1><span class="tag">Prototipo · criterios de ejemplo, no oficiales de Peñoles</span>
+  <span class="sp"></span><button class="ghost" id="nueva">Nueva sesión</button>
+</header>
+<main>
+  <section class="card chat" aria-label="Conversación">
+    <div class="top"><label for="empresa">Empresa:</label><input id="empresa" maxlength="60" value="Empresa Demo" aria-label="Nombre de tu empresa"></div>
+    <div id="log" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <form id="f">
+      <input type="file" id="file" accept="image/*,application/pdf" hidden>
+      <button type="button" class="ghost" id="clip" title="Enviar foto o PDF de un documento" aria-label="Adjuntar documento">📎</button>
+      <input type="text" id="txt" placeholder="Escribe tu pregunta…" autocomplete="off" aria-label="Mensaje">
+      <button class="btn" id="send" type="submit">Enviar</button>
+    </form>
+  </section>
+  <aside class="side">
+    <section class="card pad"><h2>Documentos de ejemplo (ficticios)</h2>
+      <p class="empty" style="margin:0 0 10px">Se leen con OCR igual que una foto real. Sirven para probar sin buscar papeles.</p>
+      <div class="ex" id="ex"></div></section>
+    <section class="card pad"><h2>Estado de homologación</h2><div id="estado" class="empty">Aún no hay documentos. Envía uno o carga los de ejemplo.</div></section>
+  </aside>
+</main>
+<footer>Los niveles se calculan con reglas explicables y el riesgo también es por reglas (aún no hay datos históricos para un modelo estadístico). La IA solo contesta con los datos de este sistema.</footer>
+<div id="codigo"><div class="card"><strong>Código de acceso</strong><input id="cod" type="password" autocomplete="off"><button class="btn" id="cod-ok">Entrar</button></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const uuid=()=>(crypto.randomUUID?crypto.randomUUID():'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
+let sesion=LS.get('hl_sesion')||uuid(); LS.set('hl_sesion',sesion);
+let codigo=LS.get('hl_codigo')||'', busy=false, ejemplos={};
+$('#empresa').value=LS.get('hl_empresa')||'Empresa Demo';
+$('#empresa').addEventListener('change',()=>LS.set('hl_empresa',$('#empresa').value));
+
+function add(rol,t){const d=document.createElement('div');d.className='m '+rol;d.textContent=t;$('#log').append(d);$('#log').scrollTop=1e9;return d}
+function typing(){const d=add('bot','');d.innerHTML='<span class="dots"><span></span><span></span><span></span></span>';return d}
+function saludo(){add('bot','¡Hola! Soy HomologaIA. Te ayudo a mantener al día los documentos de homologación de tu empresa contratista.\n\n• Envía la foto o PDF de un documento con 📎, o carga los de ejemplo a la derecha.\n• Pregúntame cuáles vencen pronto, en qué nivel estás y por qué.')}
+function chips(){const c=$('#chips');c.textContent='';['¿Qué documentos tengo por vencer?','¿En qué nivel estoy y por qué?','¿Qué me falta para subir de nivel?','¿Cuál es mi riesgo?'].forEach(q=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=q;b.onclick=()=>enviar(q);c.append(b)})}
+
+async function api(path,opts={}){
+  opts.headers=Object.assign({},opts.headers||{},codigo?{'X-Chat-Codigo':codigo}:{});
+  const r=await fetch(path,opts);
+  if(r.status===401){pedirCodigo();throw new Error('codigo')}
+  if(!r.ok){let m='Error '+r.status;try{m=(await r.json()).detail||m}catch(e){}throw new Error(m)}
+  return r.json()
+}
+function pedirCodigo(){$('#codigo').style.display='flex';$('#cod').focus()}
+$('#cod-ok').onclick=()=>{codigo=$('#cod').value.trim();LS.set('hl_codigo',codigo);$('#codigo').style.display='none';refrescar()};
+
+function busyOn(v){busy=v;$('#send').disabled=v;document.querySelectorAll('.ex button').forEach(b=>b.disabled=v)}
+async function correr(fn){
+  if(busy)return;busyOn(true);const t=typing();
+  try{const r=await fn();t.remove();(r.mensajes||[]).forEach(m=>add(m.startsWith('📎')?'sys':'bot',m));await refrescar()}
+  catch(e){t.remove();if(e.message!=='codigo')add('sys','⚠ '+e.message)}
+  finally{busyOn(false)}
+}
+function enviar(texto){
+  texto=(texto||'').trim();if(!texto)return;add('user',texto);$('#txt').value='';
+  correr(()=>api('/chat/mensaje',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sesion,empresa:$('#empresa').value,texto})}))
+}
+$('#f').onsubmit=e=>{e.preventDefault();enviar($('#txt').value)};
+$('#clip').onclick=()=>$('#file').click();
+$('#file').onchange=()=>{const f=$('#file').files[0];if(!f)return;add('sys','📎 Enviaste '+f.name);
+  const fd=new FormData();fd.append('sesion',sesion);fd.append('empresa',$('#empresa').value);fd.append('archivo',f);
+  correr(()=>api('/chat/archivo',{method:'POST',body:fd}));$('#file').value=''};
+function cargar(tipos){correr(()=>api('/chat/cargar-ejemplo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sesion,empresa:$('#empresa').value,tipos})}))}
+
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+const CE={vigente:['ok','Vigente'],por_vencer:['warn','Por vencer'],vencido:['bad','Vencido'],pendiente_revision:['info','En revisión']};
+const CN={Competitivo:'ok','Visionario':'info',Productivo:'warn','En desarrollo':'gray'};
+const CR={bajo:'ok',medio:'warn',alto:'bad'};
+async function refrescar(){
+  let s;try{s=await api('/chat/estado?sesion='+encodeURIComponent(sesion))}catch(e){return}
+  const box=$('#estado');box.textContent='';
+  if(!s.registrado||!s.documentos.length){box.className='empty';box.textContent='Aún no hay documentos. Envía uno o carga los de ejemplo.';return}
+  box.className='';
+  const n=el('div','nivel');n.append(el('span','nv '+CN[s.nivel],s.nivel),el('span','pill '+CR[s.riesgo.nivel],'Riesgo '+s.riesgo.nivel),el('span','pill gray',s.porcentaje+'% con vigencia'));box.append(n);
+  const m=el('ul');s.riesgo.motivos.forEach(x=>m.append(el('li',null,x)));box.append(el('div','empty','Motivos del riesgo (por reglas):'),m);
+  const h=el('h2',null,'Documentos');h.style.marginTop='14px';box.append(h);
+  s.documentos.forEach(d=>{const row=el('div','doc'),l=el('div');l.append(el('div',null,d.nombre));
+    l.append(el('small',null,d.vence?('Vence '+d.vence.split('-').reverse().join('/')+(d.dias!=null?(d.dias<0?' · hace '+(-d.dias)+' días':' · en '+d.dias+' días'):'')):'Sin fecha detectada'+(d.revision?' · revisar':'')));
+    const c=CE[d.estado]||['gray',d.estado];row.append(l,el('span','pill '+c[0],c[1]));box.append(row)});
+  if(s.faltantes.length){const h2=el('h2',null,'Faltan');h2.style.marginTop='14px';const u=el('ul');s.faltantes.forEach(x=>u.append(el('li',null,x)));box.append(h2,u)}
+  const h3=el('h2',null,'Reglas aplicadas (criterios de ejemplo)');h3.style.marginTop='14px';box.append(h3);
+  s.reglas.forEach(r=>{const row=el('div','doc'),l=el('div');l.append(el('div',null,r.regla.split(':')[0]),el('small',null,r.explicacion));row.append(l,el('span','pill '+(r.cumple?'ok':'gray'),r.cumple?'Cumple':'No cumple'));box.append(row)})
+}
+async function init(){
+  saludo();chips();
+  try{const c=await (await fetch('/chat/config')).json();ejemplos=c.ejemplos;
+    const ex=$('#ex');Object.entries(ejemplos).forEach(([k,v])=>{const b=el('button','chip',v);b.type='button';b.onclick=()=>cargar([k]);ex.append(b)});
+    const all=el('button','chip','Cargar los 5');all.type='button';all.style.fontWeight='700';all.onclick=()=>cargar(Object.keys(ejemplos));ex.append(all);
+    if(c.requiere_codigo&&!codigo)pedirCodigo()}catch(e){}
+  refrescar()
+}
+$('#nueva').onclick=()=>{sesion=uuid();LS.set('hl_sesion',sesion);$('#log').textContent='';saludo();refrescar()};
+init();
+</script>
+</body>
+</html>

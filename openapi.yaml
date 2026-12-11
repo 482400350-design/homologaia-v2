@@ -1,0 +1,885 @@
+openapi: 3.1.0
+info:
+  title: HomologaIA API
+  description: 'Backend de HomologaIA: documentos de contratistas mineros, homologación
+    y avisos por WhatsApp. Los criterios de homologación son un EJEMPLO PROVISIONAL,
+    no requisitos oficiales de Peñoles.'
+  version: 0.2.0
+paths:
+  /health:
+    get:
+      tags:
+      - sistema
+      summary: Health
+      operationId: health_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /contratistas:
+    post:
+      tags:
+      - contratistas
+      summary: Crear Contratista
+      operationId: crear_contratista_contratistas_post
+      security:
+      - APIKeyHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContratistaIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContratistaOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    get:
+      tags:
+      - contratistas
+      summary: Buscar contratista por teléfono de WhatsApp
+      operationId: buscar_contratista_contratistas_get
+      security:
+      - APIKeyHeader: []
+      parameters:
+      - name: telefono
+        in: query
+        required: true
+        schema:
+          type: string
+          examples:
+          - '+524921234567'
+          title: Telefono
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContratistaOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /documentos:
+    post:
+      tags:
+      - documentos
+      summary: Subir un documento (archivo binario)
+      operationId: subir_documento_documentos_post
+      security:
+      - APIKeyHeader: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_subir_documento_documentos_post'
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentoOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    get:
+      tags:
+      - documentos
+      summary: Listar Documentos
+      operationId: listar_documentos_documentos_get
+      security:
+      - APIKeyHeader: []
+      parameters:
+      - name: contratista_id
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Contratista Id
+      - name: estado
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - vigente
+            - por_vencer
+            - vencido
+            - pendiente_revision
+            type: string
+          - type: 'null'
+          title: Estado
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DocumentoOut'
+                title: Response Listar Documentos Documentos Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /documentos/desde-url:
+    post:
+      tags:
+      - documentos
+      summary: Descargar el medio de WhatsApp (URL del archivo de WhatsApp) y procesarlo
+      operationId: subir_desde_url_documentos_desde_url_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DesdeUrl'
+        required: true
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentoOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - APIKeyHeader: []
+  /documentos/{id}:
+    get:
+      tags:
+      - documentos
+      summary: Obtener Documento
+      operationId: obtener_documento_documentos__id__get
+      security:
+      - APIKeyHeader: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentoOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    patch:
+      tags:
+      - documentos
+      summary: Corregir datos extraídos (revisión manual)
+      operationId: corregir_documento_documentos__id__patch
+      security:
+      - APIKeyHeader: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentoPatch'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentoOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /contratistas/{id}/homologacion:
+    get:
+      tags:
+      - homologacion
+      summary: Nivel de homologación, reglas aplicadas y riesgo
+      operationId: homologacion_contratistas__id__homologacion_get
+      security:
+      - APIKeyHeader: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /avisos:
+    get:
+      tags:
+      - avisos
+      summary: Avisos pendientes de enviar (genera los del día antes de listar)
+      operationId: listar_avisos_avisos_get
+      security:
+      - APIKeyHeader: []
+      parameters:
+      - name: enviado
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Enviado
+      - name: hasta
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Hasta
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AvisoOut'
+                title: Response Listar Avisos Avisos Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /avisos/{id}/enviado:
+    post:
+      tags:
+      - avisos
+      summary: Marcar Enviado
+      operationId: marcar_enviado_avisos__id__enviado_post
+      security:
+      - APIKeyHeader: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /config/plazos-aviso:
+    get:
+      tags:
+      - avisos
+      summary: Ver Plazos
+      operationId: ver_plazos_config_plazos_aviso_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlazosAviso'
+      security:
+      - APIKeyHeader: []
+    put:
+      tags:
+      - avisos
+      summary: Guardar Plazos
+      operationId: guardar_plazos_config_plazos_aviso_put
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlazosAviso'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlazosAviso'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - APIKeyHeader: []
+  /whatsapp/twilio:
+    post:
+      tags:
+      - whatsapp
+      summary: Webhook de Twilio (mensajes entrantes de WhatsApp)
+      operationId: webhook_twilio_whatsapp_twilio_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /avisos/enviar-pendientes:
+    post:
+      tags:
+      - avisos
+      summary: Genera y envía por WhatsApp los avisos de hoy (llamar 1 vez al día)
+      operationId: enviar_pendientes_avisos_enviar_pendientes_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+      security:
+      - APIKeyHeader: []
+  /telegram/webhook:
+    post:
+      tags:
+      - telegram
+      summary: Webhook de Telegram (mensajes entrantes)
+      operationId: webhook_telegram_telegram_webhook_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /chat/config:
+    get:
+      tags:
+      - chat web
+      summary: Chat Config
+      operationId: chat_config_chat_config_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /chat/mensaje:
+    post:
+      tags:
+      - chat web
+      summary: Chat Mensaje
+      operationId: chat_mensaje_chat_mensaje_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Mensaje'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /chat/archivo:
+    post:
+      tags:
+      - chat web
+      summary: Chat Archivo
+      operationId: chat_archivo_chat_archivo_post
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_chat_archivo_chat_archivo_post'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /chat/cargar-ejemplo:
+    post:
+      tags:
+      - chat web
+      summary: Chat Cargar Ejemplo
+      operationId: chat_cargar_ejemplo_chat_cargar_ejemplo_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Ejemplos'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /chat/ejemplo/{tipo}.png:
+    get:
+      tags:
+      - chat web
+      summary: Chat Ejemplo
+      operationId: chat_ejemplo_chat_ejemplo__tipo__png_get
+      parameters:
+      - name: tipo
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Tipo
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /chat/estado:
+    get:
+      tags:
+      - chat web
+      summary: Chat Estado
+      operationId: chat_estado_chat_estado_get
+      parameters:
+      - name: sesion
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Sesion
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    AvisoOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        contratista_id:
+          type: string
+          title: Contratista Id
+        telefono_whatsapp:
+          type: string
+          title: Telefono Whatsapp
+        documento_id:
+          type: string
+          title: Documento Id
+        tipo:
+          type: string
+          enum:
+          - por_vencer
+          - vencido
+          title: Tipo
+        dias_para_vencer:
+          type: integer
+          title: Dias Para Vencer
+        mensaje:
+          type: string
+          title: Mensaje
+        programado_para:
+          type: string
+          format: date-time
+          title: Programado Para
+        enviado:
+          type: boolean
+          title: Enviado
+      type: object
+      required:
+      - id
+      - contratista_id
+      - telefono_whatsapp
+      - documento_id
+      - tipo
+      - dias_para_vencer
+      - mensaje
+      - programado_para
+      - enviado
+      title: AvisoOut
+    Body_chat_archivo_chat_archivo_post:
+      properties:
+        sesion:
+          type: string
+          title: Sesion
+        empresa:
+          type: string
+          title: Empresa
+          default: Empresa Demo
+        archivo:
+          type: string
+          format: binary
+          contentMediaType: application/octet-stream
+          title: Archivo
+      type: object
+      required:
+      - sesion
+      - archivo
+      title: Body_chat_archivo_chat_archivo_post
+    Body_subir_documento_documentos_post:
+      properties:
+        archivo:
+          type: string
+          format: binary
+          contentMediaType: application/octet-stream
+          title: Archivo
+        telefono:
+          type: string
+          title: Telefono
+        tipo_sugerido:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Tipo Sugerido
+      type: object
+      required:
+      - archivo
+      - telefono
+      title: Body_subir_documento_documentos_post
+    ContratistaIn:
+      properties:
+        nombre:
+          type: string
+          title: Nombre
+        rfc:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Rfc
+        telefonos:
+          items:
+            type: string
+          type: array
+          minItems: 1
+          title: Telefonos
+      type: object
+      required:
+      - nombre
+      - telefonos
+      title: ContratistaIn
+    ContratistaOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        nombre:
+          type: string
+          title: Nombre
+        rfc:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Rfc
+        telefonos:
+          items:
+            type: string
+          type: array
+          title: Telefonos
+      type: object
+      required:
+      - id
+      - nombre
+      - rfc
+      - telefonos
+      title: ContratistaOut
+    DesdeUrl:
+      properties:
+        media_url:
+          type: string
+          title: Media Url
+        telefono:
+          type: string
+          title: Telefono
+        mime_type:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Mime Type
+        tipo_sugerido:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Tipo Sugerido
+      type: object
+      required:
+      - media_url
+      - telefono
+      title: DesdeUrl
+    DocumentoOut:
+      properties:
+        id:
+          type: string
+          title: Id
+        contratista_id:
+          type: string
+          title: Contratista Id
+        tipo:
+          type: string
+          title: Tipo
+        fecha_emision:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Fecha Emision
+        fecha_vencimiento:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Fecha Vencimiento
+        emisor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Emisor
+        estado:
+          type: string
+          enum:
+          - vigente
+          - por_vencer
+          - vencido
+          - pendiente_revision
+          title: Estado
+        ocr_estado:
+          type: string
+          enum:
+          - en_proceso
+          - completado
+          - requiere_revision
+          - error
+          title: Ocr Estado
+        confianza_extraccion:
+          type: number
+          title: Confianza Extraccion
+        dias_para_vencer:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Dias Para Vencer
+      type: object
+      required:
+      - id
+      - contratista_id
+      - tipo
+      - fecha_emision
+      - fecha_vencimiento
+      - emisor
+      - estado
+      - ocr_estado
+      - confianza_extraccion
+      title: DocumentoOut
+    DocumentoPatch:
+      properties:
+        tipo:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Tipo
+        fecha_emision:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Fecha Emision
+        fecha_vencimiento:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Fecha Vencimiento
+        emisor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Emisor
+      type: object
+      title: DocumentoPatch
+    Ejemplos:
+      properties:
+        sesion:
+          type: string
+          title: Sesion
+        empresa:
+          type: string
+          title: Empresa
+          default: Empresa Demo
+        tipos:
+          items:
+            type: string
+          type: array
+          title: Tipos
+      type: object
+      required:
+      - sesion
+      - tipos
+      title: Ejemplos
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    Mensaje:
+      properties:
+        sesion:
+          type: string
+          title: Sesion
+        empresa:
+          type: string
+          title: Empresa
+          default: Empresa Demo
+        texto:
+          type: string
+          title: Texto
+      type: object
+      required:
+      - sesion
+      - texto
+      title: Mensaje
+    PlazosAviso:
+      properties:
+        dias_antes:
+          items:
+            type: integer
+          type: array
+          title: Dias Antes
+          example:
+          - 60
+          - 30
+          - 15
+          - 7
+        avisar_al_vencer:
+          type: boolean
+          title: Avisar Al Vencer
+          default: true
+      type: object
+      required:
+      - dias_antes
+      title: PlazosAviso
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+  securitySchemes:
+    APIKeyHeader:
+      type: apiKey
+      in: header
+      name: X-API-Key
+servers:
+- url: https://homologaia.onrender.com
